@@ -44,11 +44,16 @@ div ul li a {
   font-weight: 600;
 }
 
+div ul li a:active {
+  background: none;
+  color: rgb(255, 255, 255);
+}
+
 div ul li i {
   width: 50px;
 }
 div ul li:hover {
   background-color: #ffbf00;
-  color: #ffff;
+  color: rgb(255, 255, 255);
 }
 </style>

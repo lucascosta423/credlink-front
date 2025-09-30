@@ -1,11 +1,12 @@
 <template>
-  <form class="bg-base-300 rounded-box">
+  <form class="bg-base-300 rounded-box" @submit.prevent="handleLogin">
     <div>
       <img src="/logo.svg" alt="Logo" />
     </div>
 
     <div>
       <input
+        v-model="username"
         type="text"
         class="input validator"
         required
@@ -17,13 +18,11 @@
       />
 
       <input
+        v-model="password"
         type="password"
         class="input validator"
         required
         placeholder="Password"
-        minlength="8"
-        pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-        title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
       />
     </div>
 
@@ -33,7 +32,34 @@
   </form>
 </template>
 
-<script lang="ts"></script>
+<script lang="ts" setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth.store'
+import { AuthService } from '@/api/services/auth.service'
+
+const router = useRouter()
+const authStore = useAuthStore()
+
+const username = ref('')
+const password = ref('')
+
+const handleLogin = async () => {
+  try {
+    const response = await AuthService.login({
+      login: username.value,
+      password: password.value,
+    })
+
+    authStore.setToken(response.token)
+    authStore.setUser(response.user)
+
+    router.push({ name: 'user' }) // Redireciona para a página de usuários
+  } catch (error: any) {
+    alert(error.response?.data?.message || 'Login falhou')
+  }
+}
+</script>
 
 <style scoped>
 form {
