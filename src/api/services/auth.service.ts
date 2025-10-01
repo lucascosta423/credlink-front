@@ -1,10 +1,5 @@
-import axios from 'axios'
 import type { LoginRequest, LoginResponse } from '../models/auth/RequestAuth.model'
-
-const apiClient = axios.create({
-  baseURL: 'https://seu-backend.com/api',
-  headers: { 'Content-Type': 'application/json' },
-})
+import apiClient from './apiClient'
 
 export const AuthService = {
   login: async (data: LoginRequest): Promise<LoginResponse> => {

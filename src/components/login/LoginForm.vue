@@ -52,7 +52,6 @@ const handleLogin = async () => {
     })
 
     authStore.setToken(response.token)
-    authStore.setUser(response.user)
 
     router.push({ name: 'user' }) // Redireciona para a página de usuários
   } catch (error: any) {
