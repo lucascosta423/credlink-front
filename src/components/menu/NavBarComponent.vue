@@ -1,18 +1,17 @@
 <template>
   <div>
     <ul class="menu">
-      <li>
+      <li :class="{ active: is('/usuarios') }">
         <i><img src="/icons-usuário.png" alt="" /></i>
         <RouterLink to="/usuarios">Usuarios</RouterLink>
       </li>
 
-      <li>
+      <li :class="{ active: is('/integracoes') }">
         <i><img src="/icons-engrenagem.png" alt="" /></i>
         <RouterLink to="/integracoes">Integrações</RouterLink>
-        <!-- Se ainda não existe rota /integracoes, crie no router ou ajuste o path desejado -->
       </li>
 
-      <li>
+      <li :class="{ active: is('/recargas') }">
         <i><img src="/icons-pix.png" alt="" /></i>
         <RouterLink to="/recargas">Recargas</RouterLink>
       </li>
@@ -21,9 +20,13 @@
 </template>
 
 <script setup lang="ts">
-// nada necessário aqui para RouterLink
+import { useRoute } from 'vue-router'
+const route = useRoute()
+
+// Marca ativo se o path atual começa com o path do item (bom para rotas filhas)
+const is = (path: string) => route.path.startsWith(path)
 </script>
-<script setup lang="ts"></script>
+
 <style scoped>
 div,
 div ul {
@@ -62,5 +65,14 @@ div ul li i {
 div ul li:hover {
   background-color: #ffbf00;
   color: rgb(255, 255, 255);
+}
+li.active {
+  background-color: #ffbf00; /* amarelo quando ativo */
+  color: #fff;
+}
+
+/* opcional: ajustar o link quando ativo */
+li.active a {
+  color: #fff;
 }
 </style>

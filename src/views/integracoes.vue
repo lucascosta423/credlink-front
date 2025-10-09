@@ -10,7 +10,7 @@
           <!-- Botão troca entre lista e formulário -->
           <IconButton
             v-if="!showForm"
-            label="Adicionar Usuário"
+            label="Adicionar Integração"
             type="button"
             variant="btn-outline btn-warning"
             @click="showForm = true"
