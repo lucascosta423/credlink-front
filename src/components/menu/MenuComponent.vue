@@ -1,9 +1,8 @@
 <template>
   <section>
-    <PerfilMenu
-      avatar-url="https://img.daisyui.com/images/profile/demo/spiderperson@192.webp"
-      name="Lucas Santos"
-    />
+    <div>
+      <img src="/logo.svg" alt="logo">
+    </div>
     <hr />
     <NavBarComponent />
 
@@ -18,7 +17,6 @@
 </template>
 
 <script lang="ts" setup>
-import PerfilMenu from '../UI/PerfilMenu.vue'
 import IconButton from '../UI/IconButton.vue'
 import NavBarComponent from './NavBarComponent.vue'
 import { useRouter } from 'vue-router'
@@ -29,7 +27,7 @@ const authStore = useAuthStore()
 
 const handleLogout = () => {
   authStore.logout()
-  router.push({ name: 'auth' }) // Redireciona para login
+  router.push({ name: 'auth' })
 }
 </script>
 
