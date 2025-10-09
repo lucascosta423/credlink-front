@@ -45,8 +45,8 @@
           <td><StatusBadge :status="user.status" /></td>
           <td>{{ user.role }}</td>
           <td>
-            <button @click="$emit('edit', user)">✏️</button>
-            <button @click="$emit('delete', user.id)">🗑️</button>
+            <button @click="handleEdit(user)" aria-label="Editar usuário">✏️</button>
+            <button @click="handleDelete(user.id)" aria-label="Deletar usuário">🗑️</button>
           </td>
         </tr>
       </tbody>
@@ -55,8 +55,23 @@
 </template>
 
 <script setup lang="ts">
-import StatusBadge from './UI/StatusBadgeComponent.vue'
-import { defineProps } from 'vue'
+import StatusBadge from '../UI/StatusBadgeComponent.vue'
+import type { User } from '@/api/models/users/user.model'
 
-defineProps<{ users: any[] }>()
+defineProps<{
+  users: User[]
+}>()
+
+const emit = defineEmits<{
+  (e: 'edit', user: User): void
+  (e: 'delete', id: string): void
+}>()
+
+function handleEdit(user: User) {
+  emit('edit', user)
+}
+
+function handleDelete(id: string) {
+  emit('delete', id)
+}
 </script>

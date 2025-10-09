@@ -3,20 +3,27 @@
     <ul class="menu">
       <li>
         <i><img src="/icons-usuário.png" alt="" /></i>
-        <a> Usuarios </a>
+        <RouterLink to="/usuarios">Usuarios</RouterLink>
       </li>
+
       <li>
         <i><img src="/icons-engrenagem.png" alt="" /></i>
-        <a>Integrações</a>
+        <RouterLink to="/integracoes">Integrações</RouterLink>
+        <!-- Se ainda não existe rota /integracoes, crie no router ou ajuste o path desejado -->
       </li>
+
       <li>
         <i><img src="/icons-pix.png" alt="" /></i>
-        <a>Solicitações Pix</a>
+        <RouterLink to="/recargas">Recargas</RouterLink>
       </li>
     </ul>
   </div>
 </template>
 
+<script setup lang="ts">
+// nada necessário aqui para RouterLink
+</script>
+<script setup lang="ts"></script>
 <style scoped>
 div,
 div ul {

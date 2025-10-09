@@ -25,7 +25,7 @@ const props = defineProps<{
   padding: 0.5rem 2rem;
   border-radius: 5px;
   font-weight: 600;
-  font-size: 0.9rem; /* tamanho base do botão */
+  font-size: 0.9rem;
   cursor: pointer;
   transition: 0.2s;
   width: 100%;

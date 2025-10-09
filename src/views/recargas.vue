@@ -4,13 +4,13 @@
 
     <main class="content">
       <div class="header">
-        <h2>Usuários</h2>
+        <h2>Recargas</h2>
 
         <div>
           <!-- Botão troca entre lista e formulário -->
           <IconButton
             v-if="!showForm"
-            label="Adicionar Usuário"
+            label="Realizar Recarga"
             type="button"
             variant="btn-outline btn-warning"
             @click="showForm = true"
@@ -35,9 +35,9 @@
       </div>
 
       <div>
-        <UsersTable v-if="!showForm" :users="users" @edit="editUser" @delete="deleteUser" />
+        <RecargaTable v-if="!showForm" :users="users" @edit="editUser" @delete="deleteUser" />
 
-        <UserForm v-else @submit="createUser" />
+        <RecargaForm v-else @submit="createUser" />
       </div>
     </main>
   </section>
@@ -47,9 +47,9 @@
 import { ref } from 'vue'
 import MenuComponent from '@/components/menu/MenuComponent.vue'
 import IconButton from '@/components/UI/IconButton.vue'
-import UsersTable from '@/components/UsersTable.vue'
-import UserForm from '@/components/UserForm.vue'
 import type { ResponseUserDTO } from '@/api/models/users/interfaces'
+import RecargaTable from '../components/recarga/recargaTable.vue'
+import RecargaForm from '../components/recarga/recargaForm.vue'
 
 const users = ref<ResponseUserDTO[]>([])
 const showForm = ref(false) // controla o que mostrar
@@ -70,7 +70,7 @@ function createUser(data: any) {
     status: 'A',
     role: data.role.toUpperCase(),
   })
-  showForm.value = false // volta pra lista depois de salvar
+  showForm.value = false
 }
 </script>
 
