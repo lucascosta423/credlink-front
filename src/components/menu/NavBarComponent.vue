@@ -1,16 +1,19 @@
 <template>
   <div>
     <ul class="menu">
-      <li :class="{ active: is('/usuarios') }">
+      <!-- Usuários: só admin -->
+      <li v-if="auth.isAdmin" :class="{ active: is('/usuarios') }">
         <i><img src="/icons-usuário.png" alt="" /></i>
         <RouterLink to="/usuarios">Usuarios</RouterLink>
       </li>
 
-      <li :class="{ active: is('/integracoes') }">
+      <!-- Integrações: só admin -->
+      <li v-if="auth.isAdmin" :class="{ active: is('/integracoes') }">
         <i><img src="/icons-engrenagem.png" alt="" /></i>
         <RouterLink to="/integracoes">Integrações</RouterLink>
       </li>
 
+      <!-- Recargas: todos veem -->
       <li :class="{ active: is('/recargas') }">
         <i><img src="/icons-pix.png" alt="" /></i>
         <RouterLink to="/recargas">Recargas</RouterLink>
@@ -21,10 +24,13 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-const route = useRoute()
+import { useAuthStore } from '@/stores/auth.store.ts'
 
+const route = useRoute()
+const auth = useAuthStore()
 // Marca ativo se o path atual começa com o path do item (bom para rotas filhas)
 const is = (path: string) => route.path.startsWith(path)
+
 </script>
 
 <style scoped>

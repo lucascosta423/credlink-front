@@ -4,11 +4,15 @@
       <img src="/logo.svg" alt="Logo" />
     </div>
 
+    <!-- Mensagem de erro SEM desaparecer no foco -->
+    <span v-if="erroLogin" class="noti-warning">{{ erroLogin }}</span>
+
     <div>
       <input
         v-model="username"
         type="text"
         class="input validator"
+        :class="{ 'input-error': !!erroLogin }"
         required
         placeholder="Username"
         pattern="[A-Za-z][A-Za-z0-9\-]*"
@@ -21,6 +25,7 @@
         v-model="password"
         type="password"
         class="input validator"
+        :class="{ 'input-error': !!erroLogin }"
         required
         placeholder="Password"
       />
@@ -33,29 +38,30 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
-import { AuthService } from '@/api/services/auth.service'
+import { ref } from 'vue'
 
 const router = useRouter()
-const authStore = useAuthStore()
+const route = useRoute()
+const auth = useAuthStore()
 
 const username = ref('')
 const password = ref('')
+const erroLogin = ref('')
 
 const handleLogin = async () => {
   try {
-    const response = await AuthService.login({
-      login: username.value,
-      password: password.value,
-    })
-
-    authStore.setToken(response.token)
-
-    router.push({ name: 'user' }) // Redireciona para a página de usuários
-  } catch (error: any) {
-    alert(error.response?.data?.message || 'Login falhou')
+    await auth.login(username.value, password.value)
+    erroLogin.value = ''
+    const redirect = (route.query.redirect as string) || (auth.isAdmin ? { name: 'usuarios' } : { name: 'recargas' })
+    router.push(redirect)
+  } catch (e:any) {
+    if (e?.response?.status === 403) {
+      erroLogin.value = 'Usuario ou Senha Incorreto'
+    } else {
+      erroLogin.value = 'Falha, Verifique Com Suporte'
+    }
   }
 }
 </script>
@@ -69,6 +75,7 @@ form {
   align-items: center;
   justify-content: space-around;
   background-color: #323233;
+  position: relative;
 }
 
 form div {
@@ -82,9 +89,28 @@ form div:nth-of-type(2) {
   justify-content: space-between;
   height: 120px;
   align-items: center;
+  font-size: 1.2rem;
 }
 
 form div button {
   color: #323233;
+}
+
+.noti-warning {
+  display: flex;
+  position: absolute;
+  top: 120px;
+  color: #ff0000;
+}
+
+/* Classe aplicada quando existe erro */
+.input-error {
+  border: 1px solid #ff0000 !important;
+  box-shadow: 0 0 0 1px #ff0000 inset;
+}
+
+/* Opcional: cor de placeholder e foco quando erro */
+.input-error::placeholder {
+  color: #ff9a9a;
 }
 </style>

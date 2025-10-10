@@ -25,9 +25,9 @@ import { useAuthStore } from '@/stores/auth.store'
 const router = useRouter()
 const authStore = useAuthStore()
 
-const handleLogout = () => {
-  authStore.logout()
-  router.push({ name: 'auth' })
+const handleLogout = async () => {
+  await authStore.logout()
+  await router.replace({ name: 'auth' })
 }
 </script>
 
