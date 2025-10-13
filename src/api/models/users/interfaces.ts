@@ -7,11 +7,24 @@ export interface RequestUserDTO {
   phone: string
   idCrm: string
   idContrato: string
-  role: 'user' | 'admin'
+}
+
+export interface RequestAdminDTO {
+  name: string
+  email: string
+  username: string
+  password: string
 }
 
 export interface ResponseUserDTO {
+content: User[]
+page: Page
+}
+
+
+export interface User {
   id: number
+  identifier: string
   name: string
   email: string
   username: string
@@ -21,4 +34,11 @@ export interface ResponseUserDTO {
   idContrato: number | null
   status: 'A' | 'I'
   role: 'USER' | 'ADMIN'
+}
+
+export interface Page{
+  number: number
+  size: number
+  totalElements: number
+  totalPages: number
 }

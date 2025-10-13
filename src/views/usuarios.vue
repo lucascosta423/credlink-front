@@ -37,7 +37,7 @@
       <div>
         <UsersTable v-if="!showForm" :users="users" @edit="editUser" @delete="deleteUser" />
 
-        <UserForm v-else @submit="createUser" />
+        <UserCreate v-else @submit="createUser" />
       </div>
     </main>
   </section>
@@ -48,7 +48,7 @@ import { ref } from 'vue'
 import MenuComponent from '@/components/menu/MenuComponent.vue'
 import IconButton from '@/components/UI/IconButton.vue'
 import UsersTable from '@/components/usuarios/UsersTable.vue'
-import UserForm from '@/components/usuarios/UserForm.vue'
+import UserCreate from '@/components/usuarios/UserCreate.vue'
 import type { ResponseUserDTO } from '@/api/models/users/interfaces'
 
 const users = ref<ResponseUserDTO[]>([])
@@ -80,6 +80,7 @@ function createUser(data: any) {
   grid-template-columns: 200px auto;
   width: 100%;
   height: 100vh;
+  margin: 0 auto;
 }
 .content {
   padding: 0 20px;

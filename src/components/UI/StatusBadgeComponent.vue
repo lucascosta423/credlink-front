@@ -35,3 +35,9 @@ const badges: Record<string, { class: string; svg: string }> = {
 
 const badge = computed(() => badges[props.status] || { class: 'badge', svg: '' })
 </script>
+
+<style scoped>
+div{
+  font-size: 0.9em;;
+}
+</style>

@@ -1,5 +1,5 @@
 <template>
-  <form class="form-user" @submit.prevent="handleSubmit">
+  <form class="form-user" @submit.prevent="createUser">
     <div class="grid-fields">
       <div class="form-control">
         <label>Nome</label>
@@ -13,30 +13,30 @@
 
       <div class="form-control">
         <label>Username</label>
-        <input v-model="form.username" type="text" required placeholder="Digite o username" />
+        <input v-model="form.username" autocomplete="username" type="text" required placeholder="Digite o username" />
       </div>
 
       <div class="form-control">
         <label>Senha</label>
-        <input v-model="form.password" type="password" required placeholder="Digite a senha" />
+        <input v-model="form.password" autocomplete="new-password" type="password" required placeholder="Digite a senha" />
       </div>
 
-      <div class="form-control">
+      <div class="form-control" v-if="form.role === 'user'">
         <label>CPF/CNPJ</label>
         <input v-model="form.cpfCnpj" type="text" required placeholder="Somente números" />
       </div>
 
-      <div class="form-control">
+      <div class="form-control"  v-if="form.role === 'user'">
         <label>Telefone</label>
         <input v-model="form.phone" type="tel" required placeholder="11912345678" />
       </div>
 
-      <div class="form-control">
+      <div class="form-control"  v-if="form.role === 'user'">
         <label>ID CRM</label>
         <input v-model="form.idCrm" type="text" required placeholder="Digite o ID CRM" />
       </div>
 
-      <div class="form-control">
+      <div class="form-control"  v-if="form.role === 'user'">
         <label>ID Contrato</label>
         <input
           v-model="form.idContrato"
@@ -63,10 +63,14 @@
 </template>
 
 <script setup lang="ts">
-import type { RequestUserDTO } from '@/api/models/users/interfaces'
-import { ref } from 'vue'
+import type { RequestUserDTO, RequestAdminDTO } from '@/api/models/users/interfaces'
 
-const form = ref<RequestUserDTO>({
+import { ref } from 'vue'
+import { UserService } from '@/api/services/user.service.ts'
+
+
+
+const form = ref({
   name: '',
   email: '',
   username: '',
@@ -75,16 +79,52 @@ const form = ref<RequestUserDTO>({
   phone: '',
   idCrm: '',
   idContrato: '',
-  role: 'user',
+  role: 'user' as 'user' | 'admin',
 })
+const loading = ref(false)
+const errorMsg = ref<string | null>(null)
+const successMsg = ref<string | null>(null)
 
-const emit = defineEmits<{
-  (e: 'submit', data: RequestUserDTO): void
-}>()
+async function createUser() {
+  loading.value = true
+  errorMsg.value = null
+  successMsg.value = null
 
-function handleSubmit() {
-  emit('submit', form.value)
-  resetForm()
+  try {
+    let result: string
+
+    if (form.value.role === 'user') {
+
+      const payload: RequestUserDTO = {
+        name: form.value.name,
+        email: form.value.email,
+        username: form.value.username,
+        password: form.value.password,
+        cpfCnpj: form.value.cpfCnpj,
+        phone: form.value.phone,
+        idCrm: form.value.idCrm,
+        idContrato: form.value.idContrato
+      }
+      result = await UserService.createUser(payload)
+    } else {
+
+      const payload: RequestAdminDTO = {
+        name: form.value.name,
+        email: form.value.email,
+        username: form.value.username,
+        password: form.value.password
+      }
+      result = await UserService.createAdmin(payload)
+    }
+
+    successMsg.value = result || 'Usuário criado com sucesso.'
+    resetForm()
+  } catch (e: any) {
+    errorMsg.value = e?.response?.data?.message || e?.message || 'Falha ao criar usuário.'
+    console.error(e)
+  } finally {
+    loading.value = false
+  }
 }
 
 function resetForm() {
