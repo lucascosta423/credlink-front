@@ -14,11 +14,8 @@
       <div class="form-control">
         <label>Username</label>
         <input
-          v-model="form.username"
-          autocomplete="username"
-          type="text"
-          required
-          placeholder="Digite o username"
+          :value="form.username"
+          readonly
         />
       </div>
 
@@ -104,7 +101,7 @@ watch(
   () => props.user,
   (u) => {
     if (!u) return
-    console.log(u)
+
     form.value = {
       name: u.name,
       email: u.email,

@@ -1,0 +1,29 @@
+// api/user.service.ts
+import apiClient from './apiClient'
+import type { Recarga, RecargaResponse, RequestRecarga } from '@/api/models/recarga/interface.ts'
+
+export const RecargaService = {
+  list: async (page = 0, size = 5): Promise<RecargaResponse> => {
+    const response = await apiClient.get('/pix',{params: {page, size}})
+    return response.data
+  },
+
+  get: async (id: string): Promise<Recarga> => {
+    const response = await apiClient.get(`/pix/${id}`)
+    return response.data
+  },
+
+  create: async (recarga: RequestRecarga): Promise<string> => {
+    const response = await apiClient.post('/pix/create', recarga)
+    return response.data
+  },
+
+  expired: async (txid: string): Promise<void> => {
+    const response = await apiClient.post(`/pix/expired/${txid}`)
+    return response.data
+  },
+
+  cancel: async (txid: string): Promise<void> => {
+    await apiClient.post(`/pix/cancel/${txid}`)
+  },
+}

@@ -69,7 +69,7 @@ router.beforeEach(async (to, from, next) => {
     return next({ name: 'recargas' });
   }
 
- if (to.name === 'auth' && auth.isAuthenticated) {
+  if (to.name === 'auth' && auth.isAuthenticated) {
 
     const redirect = safeRedirect(typeof to.query.redirect === 'string' ? to.query.redirect : undefined);
     if (redirect) return next(redirect);

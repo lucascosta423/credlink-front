@@ -1,0 +1,49 @@
+
+export interface RecargaResponse {
+  content: Recarga,
+  page: Page,
+}
+
+export interface CreateRecargaResponse {
+  type: string,
+  message: string,
+  pix: Pix
+}
+
+
+export interface Pix {
+    vencimento: string,
+    pixCopiaECola: string,
+    txid: string,
+    status: string,
+    value: string
+}
+
+
+export interface RequestRecarga {
+  accountcode: string,
+  value: string,
+  obs: string,
+}
+
+export interface Recarga {
+  id: number,
+  txid: string,
+  username: string,
+  criacao: string,
+  vencimento: string,
+  pagamento: string,
+  pixCopiaECola:string,
+  status: string,
+  accountCode: string,
+  value: string,
+  obs: string,
+}
+
+export interface Page{
+  number: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+

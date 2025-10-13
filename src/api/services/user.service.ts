@@ -29,7 +29,6 @@ export const UserService = {
   },
 
   delete: async (id: string): Promise<void> => {
-    console.log(id)
     await apiClient.post(`/users/delete/${id}`)
   },
 }
