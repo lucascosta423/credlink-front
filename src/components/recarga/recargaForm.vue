@@ -25,11 +25,19 @@
       <button type="submit" class="btn btn-primary">Salvar</button>
     </div>
   </form>
+
+  <PixModalCard ref="pixRef">
+
+    <template #logo>
+      <img src="/logo.svg" alt="Logo" />
+    </template>
+  </PixModalCard>
 </template>
 
 <script setup lang="ts">
 import type { RequestUserDTO } from '@/api/models/users/interfaces'
 import { ref } from 'vue'
+import PixModalCard from '@/components/UI/PixModalCard.vue'
 
 const form = ref<RequestUserDTO>({
   name: '',

@@ -3,7 +3,7 @@ import apiClient from './apiClient'
 import type { Recarga, RecargaResponse, RequestRecarga } from '@/api/models/recarga/interface.ts'
 
 export const RecargaService = {
-  list: async (page = 0, size = 5): Promise<RecargaResponse> => {
+  list: async (page = 0, size = 10): Promise<RecargaResponse> => {
     const response = await apiClient.get('/pix',{params: {page, size}})
     return response.data
   },
