@@ -112,7 +112,7 @@ function close() {
 }
 defineExpose({ open, close })
 
-/* ===== Formatações ===== */
+
 const valorFmt = computed(() => {
   const v = current.value?.value
   if (!v && v !== 0) return '—'
@@ -135,7 +135,6 @@ const vencimentoFmt = computed(() => {
   }
 })
 
-/* ===== QR local com 'qrcode' ===== */
 const qrDataUrl = ref<string>('')
 
 async function generateQR() {
@@ -156,9 +155,9 @@ async function generateQR() {
   }
 }
 
-/* ===== Cronômetro até o vencimento ===== */
 const hasVencimento = computed(() => !!current.value?.vencimento)
 const remainingMs = ref(0)
+
 let timerId: number | null = null
 
 function calcRemaining() {
@@ -176,8 +175,9 @@ function startTimer() {
   calcRemaining()
   timerId = window.setInterval(() => {
     calcRemaining()
-    if (remainingMs.value <= 0) {
+    if (remainingMs.value === 0) {
       stopTimer()
+      console.log('Tempo esgotado')
     }
   }, 1000)
 }
