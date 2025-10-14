@@ -1,6 +1,6 @@
 
 export interface RecargaResponse {
-  content: Recarga,
+  content: Recarga[],
   page: Page,
 }
 
@@ -21,7 +21,7 @@ export interface Pix {
 
 
 export interface RequestRecarga {
-  accountcode: string,
+  accountCode: string,
   value: string,
   obs: string,
 }

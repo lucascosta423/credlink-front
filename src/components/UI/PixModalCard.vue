@@ -1,14 +1,21 @@
 <template>
   <!-- Backdrop -->
-  <div v-if="visible" class="pix-backdrop" @click.self="close"></div>
+  <div v-if="visible" class="pix-backdrop" @click.self="close" ></div>
 
   <!-- Modal -->
   <div v-if="visible" class="pix-modal" role="dialog" aria-modal="true">
     <div class="pix-card">
       <!-- Header -->
       <div class="pix-header">
+
         <div class="pix-title">
           <h3>Cobrança PIX</h3>
+          <button @click="close" aria-label="Fechar" class="icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20">
+              <line x1="4" y1="4" x2="20" y2="20" stroke="#ffcb00" stroke-width="3" stroke-linecap="round" />
+              <line x1="20" y1="4" x2="4" y2="20" stroke="#ffcb00" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </button>
         </div>
 
         <div class="pix-logo">
@@ -57,10 +64,6 @@
           </div>
         </div>
       </div>
-
-      <div class="pix-footer">
-        <button @click="close">Fechar</button>
-      </div>
     </div>
   </div>
 </template>
@@ -73,7 +76,7 @@ type PixData = {
   vencimento?: string | Date
   pixCopiaECola?: string
   txid?: string
-  status?: 'AT'
+  status?: string
   value?: string | number
 }
 
@@ -153,12 +156,6 @@ async function generateQR() {
   }
 }
 
-/* Se o pixCopiaECola mudar com o modal aberto, regenere o QR */
-watch(
-  () => current.value?.pixCopiaECola,
-  () => generateQR()
-)
-
 /* ===== Cronômetro até o vencimento ===== */
 const hasVencimento = computed(() => !!current.value?.vencimento)
 const remainingMs = ref(0)
@@ -223,7 +220,7 @@ async function copiar() {
 <style scoped>
 .pix-backdrop {
   position: fixed; inset: 0;
-  background: rgba(0,0,0,0.55);
+  background: rgba(0, 0, 0, 0.56);
   backdrop-filter: blur(1px);
   z-index: 50;
 }
@@ -231,7 +228,8 @@ async function copiar() {
   position: fixed; inset: 0;
   display: grid; place-items: center;
   z-index: 51;
-  padding: 16px;
+  margin: 0 auto;
+  width: 400px;
 }
 .pix-card {
   width: 400px;
@@ -249,7 +247,15 @@ async function copiar() {
 .pix-title {
   display: flex;
   align-items: center;
-  padding: 10px;
+  padding: 5px 10px;
+  width: 100%;
+  justify-content: space-between;
+}
+.pix-title button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
 }
 .pix-title h3 {
   margin: 0;
@@ -310,32 +316,28 @@ async function copiar() {
   align-items: center;
   justify-content: center;
 }
-.actions button {
+.actions button:nth-child(1) {
   border-radius: 8px;
   color: #1f1f1f;
   border: 1px solid #e5e7eb;
   background: #ffcb00;
   padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease-in-out;
-}
-.pix-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding: 10px;
-  border-top: 1px solid var(--border);
-}
-.pix-footer button {
-  border-radius: 8px;
-  color: #1f1f1f;
-  border: 1px solid #e5e7eb;
-  background: #ffcb00;
-  padding: 8px 8px;
   font-size: 0.8em;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s ease-in-out;
 }
+
+.actions button:nth-child(2) {
+  border-radius: 8px;
+  color: #ffffff;
+  border: 1px solid #e5e7eb;
+  background: #ff0000;
+  padding: 8px 16px;
+  font-size: 0.8em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease-in-out;
+}
+
 </style>

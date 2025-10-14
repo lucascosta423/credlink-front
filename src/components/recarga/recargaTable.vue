@@ -23,8 +23,8 @@
           <td>{{ recarga.vencimento }}</td>
           <td>{{ recarga.pagamento }}</td>
           <td>
-            <button v-if="recarga.pixCopiaECola" class="btn btn-sm" @click="openPix(recarga)">
-              Ver PIX
+            <button v-if="recarga.pixCopiaECola" class="btn-pix" @click="openPix(recarga)">
+              QrCode
             </button>
             <span v-else class="opacity-50">—</span>
           </td>
@@ -70,11 +70,8 @@
         </button>
       </div>
     </div>
+    <PixModalCard logoUrl="/logo.svg" ref="pixRef"/>
   </div>
-
-  <PixModalCard logoUrl="/logo.svg" ref="pixRef" @close="onPixClose" @copied="onPixCopied"/>
-
-
 </template>
 
 <script setup lang="ts">
@@ -120,15 +117,6 @@ function openPix(recarga: Recarga) {
   })
 }
 
-// Handlers opcionais
-function onPixClose() {
-  // ex.: toast('Modal fechado')
-}
-function onPixCopied() {
-  // ex.: toast('Código copiado')
-}
-
-
 async function fetchRecargas() {
   loading.value = true
   error.value = null
@@ -172,12 +160,6 @@ function goToPage(pageZeroBased: number) {
     currentPage.value = clamped
     fetchRecargas()
   }
-}
-
-function handleSearch() {
-  currentPage.value = 0
-  // Se o backend suportar filtro, adapte o service para enviar 'q: search.value'
-  fetchRecargas()
 }
 
 async function handleDelete(txid: string) {
@@ -243,6 +225,14 @@ watch([currentPage, pageSize], () => {
   gap: 12px;
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.btn-pix{
+  background: #ffcb00;
+  font-size: 0.7rem;
+  color: #000;
+  font-weight: bold;
+  border-radius: 5px;
+  padding: 5px 5px;
 }
 
 .pg-btn {

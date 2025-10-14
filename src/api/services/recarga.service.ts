@@ -1,6 +1,13 @@
 // api/user.service.ts
 import apiClient from './apiClient'
-import type { Recarga, RecargaResponse, RequestRecarga } from '@/api/models/recarga/interface.ts'
+import type {
+  CreateRecargaResponse,
+  Recarga,
+  RecargaResponse,
+  RequestRecarga,
+} from '@/api/models/recarga/interface.ts'
+import { UserService } from '@/api/services/user.service.ts'
+import type { ResponseAccountCodes } from '@/api/models/users/interfaces.ts'
 
 export const RecargaService = {
   list: async (page = 0, size = 10): Promise<RecargaResponse> => {
@@ -13,9 +20,13 @@ export const RecargaService = {
     return response.data
   },
 
-  create: async (recarga: RequestRecarga): Promise<string> => {
+  create: async (recarga: RequestRecarga): Promise<CreateRecargaResponse> => {
     const response = await apiClient.post('/pix/create', recarga)
     return response.data
+  },
+
+  accounts: async (): Promise<ResponseAccountCodes> => {
+    return await UserService.getAccountCodes()
   },
 
   expired: async (txid: string): Promise<void> => {

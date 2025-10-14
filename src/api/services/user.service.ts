@@ -1,6 +1,11 @@
 // api/user.service.ts
 import apiClient from './apiClient'
-import type { RequestAdminDTO, RequestUserDTO, ResponseUserDTO } from '../models/users/interfaces'
+import type {
+  RequestAdminDTO,
+  RequestUserDTO,
+  ResponseAccountCodes,
+  ResponseUserDTO,
+} from '../models/users/interfaces'
 
 export const UserService = {
   list: async (): Promise<ResponseUserDTO> => {
@@ -10,6 +15,11 @@ export const UserService = {
 
   get: async (id: string): Promise<ResponseUserDTO> => {
     const response = await apiClient.get(`/users/${id}`)
+    return response.data
+  },
+
+  getAccountCodes: async (): Promise<ResponseAccountCodes> => {
+    const response = await apiClient.get(`/users/accountcodes`)
     return response.data
   },
 

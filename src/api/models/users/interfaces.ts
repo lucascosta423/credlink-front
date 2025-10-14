@@ -21,6 +21,15 @@ content: User[]
 page: Page
 }
 
+export interface ResponseAccountCodes{
+  accounts: accountCode[]
+}
+
+export interface accountCode{
+  accountCode: string,
+  credito: string
+}
+
 
 export interface User {
   id: number
