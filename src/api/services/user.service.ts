@@ -3,6 +3,7 @@ import apiClient from './apiClient'
 import type {
   RequestAdminDTO,
   RequestUserDTO,
+  Response,
   ResponseAccountCodes,
   ResponseUserDTO,
 } from '../models/users/interfaces'
@@ -33,7 +34,7 @@ export const UserService = {
     return response.data
   },
 
-  update: async (id: string, user: RequestUserDTO): Promise<ResponseUserDTO> => {
+  update: async (id: string, user: RequestUserDTO): Promise<Response> => {
     const response = await apiClient.put(`/users/update/${id}`, user)
     return response.data
   },

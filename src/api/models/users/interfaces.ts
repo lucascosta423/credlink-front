@@ -30,6 +30,10 @@ export interface accountCode{
   credito: string
 }
 
+export interface Response {
+  type: string,
+  message: string
+}
 
 export interface User {
   id: number

@@ -5,7 +5,6 @@ import router from '@/router'
 
 export const AuthService = {
   login: async (data: LoginRequest): Promise<void> => {
-
     await apiClient.post('/auth/login', data)
   },
   fetchUser: async (): Promise<User> => {

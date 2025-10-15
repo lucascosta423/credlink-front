@@ -52,18 +52,25 @@ const erroLogin = ref('')
 
 const handleLogin = async () => {
   try {
-    await auth.login(username.value, password.value)
-    erroLogin.value = ''
-    const redirect = (route.query.redirect as string) || (auth.isAdmin ? { name: 'usuarios' } : { name: 'recargas' })
-    router.push(redirect)
+    await auth.login(username.value, password.value);
+    erroLogin.value = '';
+
+    const redirectStr = typeof route.query.redirect === 'string' ? route.query.redirect : undefined;
+    if (redirectStr && redirectStr.startsWith('/')) {
+      return router.push(redirectStr);
+    }
+
+    // Sem redirect → default por perfil
+    return router.push(auth.isAdmin ? { name: 'usuarios' } : { name: 'recargas' });
+
   } catch (e:any) {
     if (e?.response?.status === 403) {
-      erroLogin.value = 'Usuario ou Senha Incorreto'
+      erroLogin.value = 'Usuario ou Senha Incorreto';
     } else {
-      erroLogin.value = 'Falha, Verifique Com Suporte'
+      erroLogin.value = 'Falha, Verifique Com Suporte';
     }
   }
-}
+};
 </script>
 
 <style scoped>

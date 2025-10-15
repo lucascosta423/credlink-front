@@ -18,7 +18,6 @@ export const useAuthStore = defineStore('auth', {
     authenticated: false as boolean,
     user: null as User | null,
     loadingUser: false as boolean,
-
     _sessionTimerId: null as number | null,
     remainingSeconds: 0 as number,
   }),
@@ -36,7 +35,6 @@ export const useAuthStore = defineStore('auth', {
       }
 
       this.remainingSeconds = getRemainingSeconds()
-
       if (this.remainingSeconds === 0) {
         this.logout()
         return
@@ -58,18 +56,26 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async init() {
+      this.loadingUser = true;
       try {
-        this.loadingUser = true
-        const u = await AuthService.fetchUser()
-        this.user = u
-        this.authenticated = true
-        this.startAutoLogoutTimer()
-      } catch {
-        this.user = null
-        this.authenticated = false
-        this.stopAutoLogoutTimer()
+
+        this.startAutoLogoutTimer();
+        if (this.remainingSeconds === 0) {
+          this.user = null;
+          this.authenticated = false;
+          return;
+        }
+
+        const u = await AuthService.fetchUser();
+        this.user = u;
+        this.authenticated = true;
+
+      } catch (e) {
+        this.user = null;
+        this.authenticated = false;
+        this.stopAutoLogoutTimer();
       } finally {
-        this.loadingUser = false
+        this.loadingUser = false;
       }
     },
 
@@ -78,7 +84,7 @@ export const useAuthStore = defineStore('auth', {
       const u = await AuthService.fetchUser()
       this.user = u
       this.authenticated = true
-      this.startAutoLogoutTimer() // <— inicia timer após login
+      this.startAutoLogoutTimer()
       return u
     },
 

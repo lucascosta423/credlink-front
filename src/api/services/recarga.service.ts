@@ -7,10 +7,10 @@ import type {
   RequestRecarga,
 } from '@/api/models/recarga/interface.ts'
 import { UserService } from '@/api/services/user.service.ts'
-import type { ResponseAccountCodes } from '@/api/models/users/interfaces.ts'
+import type { Response, ResponseAccountCodes } from '@/api/models/users/interfaces.ts'
 
 export const RecargaService = {
-  list: async (page = 0, size = 10): Promise<RecargaResponse> => {
+  list: async (page = 0, size = 20): Promise<RecargaResponse> => {
     const response = await apiClient.get('/pix',{params: {page, size}})
     return response.data
   },
@@ -34,7 +34,8 @@ export const RecargaService = {
     return response.data
   },
 
-  cancel: async (txid: string): Promise<void> => {
-    await apiClient.post(`/pix/cancel/${txid}`)
+  cancel: async (txid: string): Promise<Response> => {
+    const response = await apiClient.post(`/pix/cancel/${txid}`)
+    return response.data
   },
 }

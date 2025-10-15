@@ -1,19 +1,41 @@
 <template>
-  <!-- Backdrop -->
-  <div v-if="visible" class="pix-backdrop" @click.self="close" ></div>
+
+  <div v-if="visible" class="pix-backdrop" @click.self="close"></div>
+
+  <transition name="fade">
+    <div v-if="toastVisible" class="toast toast-top toast-middle z-[1000]">
+      <div class="alert alert-success">
+        <span>{{ responseCancel }}</span>
+      </div>
+    </div>
+  </transition>
 
   <!-- Modal -->
   <div v-if="visible" class="pix-modal" role="dialog" aria-modal="true">
     <div class="pix-card">
       <!-- Header -->
       <div class="pix-header">
-
         <div class="pix-title">
-          <h3>Cobrança PIX</h3>
           <button @click="close" aria-label="Fechar" class="icon-btn">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20">
-              <line x1="4" y1="4" x2="20" y2="20" stroke="#ffcb00" stroke-width="3" stroke-linecap="round" />
-              <line x1="20" y1="4" x2="4" y2="20" stroke="#ffcb00" stroke-width="3" stroke-linecap="round" />
+              <line
+                x1="4"
+                y1="4"
+                x2="20"
+                y2="20"
+                stroke="#ffcb00"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <line
+                x1="20"
+                y1="4"
+                x2="4"
+                y2="20"
+                stroke="#ffcb00"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
             </svg>
           </button>
         </div>
@@ -42,7 +64,6 @@
 
         <div class="qr">
           <div class="qr-card">
-            <!-- QR gerado localmente com 'qrcode' -->
             <img
               v-if="current?.pixCopiaECola && qrDataUrl"
               :src="qrDataUrl"
@@ -58,9 +79,7 @@
               {{ copiado ? 'Copiado!' : 'Copiar' }}
             </button>
 
-            <button @click="cancelar">
-              Cancelar
-            </button>
+            <button @click="cancelar">Cancelar</button>
           </div>
         </div>
       </div>
@@ -69,8 +88,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, defineEmits, defineExpose, onUnmounted, watch } from 'vue'
+import { computed, defineEmits, defineExpose, onUnmounted, ref } from 'vue'
 import QRCode from 'qrcode'
+import { RecargaService } from '@/api/services/recarga.service.ts'
 
 type PixData = {
   vencimento?: string | Date
@@ -88,13 +108,31 @@ const emit = defineEmits<{
   (e: 'open', payload: PixData): void
   (e: 'close'): void
   (e: 'copied'): void
+  (e: 'expired'): void
+  (e: 'cancel'): void
 }>()
 
 const visible = ref(false)
 const current = ref<PixData | null>(null)
 const copiado = ref(false)
+const responseCancel = ref('')
+const toastVisible = ref(false)
+let toastTimer: number | null = null
 
-/* ===== Abertura / Fechamento ===== */
+function showToast(message: string, duration = 3000) {
+  responseCancel.value = message
+  toastVisible.value = true
+
+  if (toastTimer) {
+    clearTimeout(toastTimer)
+    toastTimer = null
+  }
+  toastTimer = window.setTimeout(() => {
+    toastVisible.value = false
+    toastTimer = null
+  }, duration)
+}
+
 function open(pix: PixData) {
   current.value = pix
   visible.value = true
@@ -112,7 +150,6 @@ function close() {
 }
 defineExpose({ open, close })
 
-
 const valorFmt = computed(() => {
   const v = current.value?.value
   if (!v && v !== 0) return '—'
@@ -127,8 +164,11 @@ const vencimentoFmt = computed(() => {
   try {
     const d = new Date(v)
     return d.toLocaleString('pt-BR', {
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit'
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
     })
   } catch {
     return String(v)
@@ -147,7 +187,7 @@ async function generateQR() {
     qrDataUrl.value = await QRCode.toDataURL(text, {
       width: 196,
       margin: 1,
-      errorCorrectionLevel: 'M'
+      errorCorrectionLevel: 'M',
     })
   } catch (e) {
     console.error('Erro ao gerar QR:', e)
@@ -173,11 +213,15 @@ function calcRemaining() {
 function startTimer() {
   stopTimer()
   calcRemaining()
+
   timerId = window.setInterval(() => {
     calcRemaining()
+
     if (remainingMs.value === 0) {
+      RecargaService.expired(current.value?.txid || '')
+      visible.value = false
       stopTimer()
-      console.log('Tempo esgotado')
+      emit('expired')
     }
   }, 1000)
 }
@@ -202,9 +246,9 @@ const remainingText = computed(() => {
 
 onUnmounted(() => {
   stopTimer()
+  if (toastTimer) clearTimeout(toastTimer)
 })
 
-/* ===== Copiar código ===== */
 async function copiar() {
   try {
     await navigator.clipboard.writeText(current.value?.pixCopiaECola || '')
@@ -215,18 +259,45 @@ async function copiar() {
     alert('Não foi possível copiar. Selecione e copie manualmente.')
   }
 }
+
+function cancelar() {
+  try {
+    const response = RecargaService.cancel(current.value?.txid || '')
+
+    response.then(
+      (data) => {
+        // mostre o toast por 3s
+        showToast(data.message ?? 'Cancelado com sucesso', 3000)
+      },
+      (error) => {
+        console.error('Erro ao cancelar:', error)
+        showToast('Não foi possível cancelar.', 3000) // opcional: usar estilo de erro
+      }
+    )
+
+    visible.value = false
+    emit('cancel')
+    stopTimer()
+
+  } catch {
+    showToast('Não foi possível cancelar.', 3000)
+  }
+}
 </script>
 
 <style scoped>
 .pix-backdrop {
-  position: fixed; inset: 0;
+  position: fixed;
+  inset: 0;
   background: rgba(0, 0, 0, 0.56);
   backdrop-filter: blur(1px);
   z-index: 50;
 }
 .pix-modal {
-  position: fixed; inset: 0;
-  display: grid; place-items: center;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
   z-index: 51;
   margin: 0 auto;
   width: 400px;
@@ -236,7 +307,7 @@ async function copiar() {
   max-width: 640px;
   background: #23201f;
   border-radius: 16px;
-  box-shadow: 0 20px 70px rgba(0,0,0,0.45);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
   overflow: hidden;
 }
 .pix-header {
@@ -263,8 +334,7 @@ async function copiar() {
   font-weight: 700;
   letter-spacing: 0.2px;
 }
-.pix-logo{
-  background-color: black;
+.pix-logo {
   height: 50px;
   width: 100%;
   display: flex;
@@ -272,7 +342,7 @@ async function copiar() {
   align-items: center;
 }
 .pix-logo img {
-  width: 60%
+  width: 60%;
 }
 .pix-body {
   display: flex;
@@ -287,7 +357,8 @@ async function copiar() {
   align-items: baseline;
   gap: 100px;
 }
-.label,.value {
+.label,
+.value {
   color: #fff;
   font-size: 1em;
 }
@@ -339,5 +410,4 @@ async function copiar() {
   cursor: pointer;
   transition: background 0.2s ease-in-out;
 }
-
 </style>

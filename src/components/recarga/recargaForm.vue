@@ -25,7 +25,7 @@
 
     <div class="actions">
       <button type="reset" class="btn btn-outline" @click="resetForm">Limpar</button>
-      <button type="submit" class="btn btn-primary">Salvar</button>
+      <button type="submit" class="btn btn-primary">Gerar Pix</button>
     </div>
 
     <div class="table-container" v-if="accounts.length > 0">
@@ -51,19 +51,14 @@
       </table>
     </div>
 
-    <PixModalCard logoUrl="/logo.svg" ref="pixRef" />
+    <PixModalCard logoUrl="/logo.svg" ref="pixRef" @cancel="resetForm"/>
   </form>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { RecargaService } from '@/api/services/recarga.service.ts'
-import type {
-  CreateRecargaResponse,
-  Pix,
-  Recarga,
-  RequestRecarga,
-} from '@/api/models/recarga/interface.ts'
+import type { Pix, RequestRecarga } from '@/api/models/recarga/interface.ts'
 import type { accountCode } from '@/api/models/users/interfaces.ts'
 import PixModalCard from '@/components/UI/PixModalCard.vue'
 
@@ -98,15 +93,14 @@ function openPix(recarga: Pix) {
   })
 }
 
+
 async function handleSubmit() {
 
-  const data = await RecargaService.create(form.value)
+    const data = await RecargaService.create(form.value)
+    if (data.type === 'success') {
+      openPix(data.pix)
+    }
 
-  if (data.type === 'success') {
-    openPix(data.pix)
-  }
-
-  console.log(data)
 }
 
 function resetForm() {

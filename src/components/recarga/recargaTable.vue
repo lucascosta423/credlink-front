@@ -1,5 +1,5 @@
 <template>
-  <div class="border border-base-content/10 bg-base-300 p-4 rounded-lg" v-if="!formupdate">
+  <div class="teste bg-base-300 p-2 rounded-lg" v-if="!formupdate">
     <table class="table">
       <thead>
         <tr>
@@ -11,7 +11,6 @@
           <th>Conta</th>
           <th>Valor</th>
           <th>Status</th>
-          <th>Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -28,14 +27,9 @@
             </button>
             <span v-else class="opacity-50">—</span>
           </td>
-          <td>{{ recarga.accountCode }}</td>
+          <td :title="recarga.accountCode">{{ recarga.accountCode }}</td>
           <td>{{ recarga.value }}</td>
           <td><StatusBadge :status="recarga.status" /></td>
-          <td class="btn-custom" v-if="recarga.status === 'AT'">
-            <button class="delete" @click="handleDelete(recarga.txid)" aria-label="Deletar usuário">
-              CANCELAR
-            </button>
-          </td>
         </tr>
         <tr v-if="!loading && recargas.length === 0">
           <td :colspan="auth.isAdmin ? 9 : 8">Nenhum registro encontrado.</td>
@@ -70,7 +64,7 @@
         </button>
       </div>
     </div>
-    <PixModalCard logoUrl="/logo.svg" ref="pixRef"/>
+    <PixModalCard logoUrl="/logo.svg" ref="pixRef" @expired="fetchRecargas" @cancel="fetchRecargas" />
   </div>
 </template>
 
@@ -89,15 +83,14 @@ const error = ref<unknown>(null)
 const auth = useAuthStore()
 
 const currentPage = ref(0)
-const pageSize = ref(9)
+const pageSize = ref(16)
 const pageInfo = ref<Page>({
   number: 0,
-  size: 10,
+  size: 20,
   totalElements: 0,
   totalPages: 0,
 })
 const jumpPage = ref(1)
-
 
 type PixModalCardExposed = InstanceType<typeof PixModalCard>
 
@@ -162,16 +155,6 @@ function goToPage(pageZeroBased: number) {
   }
 }
 
-async function handleDelete(txid: string) {
-  try {
-    // Se o cancelamento correto for via RecargaService.cancel:
-    await RecargaService.cancel(txid)
-    // Se realmente precisar deletar usuário: await UserService.delete(id)
-    await fetchRecargas()
-  } catch (e) {
-    error.value = e
-  }
-}
 
 onMounted(fetchRecargas)
 
@@ -183,34 +166,58 @@ watch([currentPage, pageSize], () => {
 </script>
 
 <style scoped>
-.table tr {
-  padding: 0;
-  text-align: center;
-  font-size: 1em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.table td {
-  padding: 10px 0;
-  text-align: center;
-  font-size: 1em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.btn-custom {
+
+.teste {
   display: flex;
-  justify-content: space-around;
-  align-items: center;
+  flex-direction: column;
+  height: 100%;
 }
-.delete {
-  border: 1px solid #dc3545;
-  color: white;
-  padding: 5px 10px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 0.8em;
+
+.table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+
+}
+.table thead {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.table tbody {
+  display: block;
+  overflow-y: auto;
+  max-height: 73vh;
+  width: 100%;
+}
+
+.table tbody tr {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.table thead tr { height: 40px; }
+.table tbody tr { height: 10px; }
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-pix{
+  background: #ffcb00;
+  font-size: 0.75rem;
+  line-height: 1;         /* evita esticar a linha */
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  color: #000;
 }
 
 .pagination-bar {
@@ -226,7 +233,7 @@ watch([currentPage, pageSize], () => {
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
-.btn-pix{
+.btn-pix {
   background: #ffcb00;
   font-size: 0.7rem;
   color: #000;
@@ -292,4 +299,5 @@ watch([currentPage, pageSize], () => {
   color: #9ca3af;
   font-size: 0.9rem;
 }
+
 </style>

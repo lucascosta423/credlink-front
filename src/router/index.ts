@@ -3,8 +3,8 @@ import { useAuthStore } from '@/stores/auth.store';
 
 
 const LoginView = () => import('@/views/LoginView.vue');
-const UserView = () => import('@/views/usuarios.vue');
-const RecargaView = () => import('@/views/recargas.vue');
+const UserView = () => import('@/views/UsuarioView.vue');
+const RecargaView = () => import('@/views/RecargaView.vue');
 const IntegracoesView = () => import('@/views/integracoes.vue');
 
 function getDefaultRouteForUser(auth: ReturnType<typeof useAuthStore>) {
@@ -40,40 +40,39 @@ let initialized = false;
 router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore();
 
-  if (!initialized && !auth.loadingUser) {
+  // Garantir init apenas uma vez por carregamento de app
+  if (!initialized) {
+    initialized = true;
     try {
-      initialized = true;
-      await auth.init();
+      await auth.init(); // deve setar isAuthenticated=false quando não logado
     } catch {
-
+      // não fazer nada — manter não autenticado
     }
   }
 
-  if (to.meta.requiresAuth && auth.loadingUser) {
-    try {
-
-      await waitWhile(() => auth.loadingUser);
-    } catch {
-
-    }
-  }
-
-
+  // 1) Tentativa de acessar rota protegida sem estar autenticado
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    const redirect = safeRedirect(to.fullPath);
-    return next({ name: 'auth', query: redirect ? { redirect } : undefined });
+    // se ainda estiver carregando usuário, espere um pouco (curto) e reavalie
+    if (auth.loadingUser) {
+      try {
+        await waitWhile(() => auth.loadingUser, 1500, 50);
+      } catch {}
+    }
+    if (!auth.isAuthenticated) {
+      const redirect = safeRedirect(to.fullPath);
+      return next({ name: 'auth', query: redirect ? { redirect } : undefined });
+    }
   }
 
-
+  // 2) Rota somente admin
   if (to.meta.adminOnly && !auth.isAdmin) {
     return next({ name: 'recargas' });
   }
 
+  // 3) Usuário já autenticado indo para login → mandar para default ou para redirect válido
   if (to.name === 'auth' && auth.isAuthenticated) {
-
     const redirect = safeRedirect(typeof to.query.redirect === 'string' ? to.query.redirect : undefined);
-    if (redirect) return next(redirect);
-    return next(getDefaultRouteForUser(auth));
+    return next(redirect ?? getDefaultRouteForUser(auth));
   }
 
   return next();

@@ -1,6 +1,8 @@
 <template>
   <section class="layout">
-    <MenuComponent />
+    <div>
+      <MenuComponent />
+    </div>
 
     <main class="content">
       <div class="header">
@@ -84,5 +86,7 @@ const showForm = ref(false) // controla o que mostrar
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 88%;
 }
+
 </style>
