@@ -8,7 +8,7 @@ import { computed } from 'vue'
 import { defineProps } from 'vue'
 
 interface Props {
-  status: string
+  status: string | undefined
 }
 const props = defineProps<Props>()
 

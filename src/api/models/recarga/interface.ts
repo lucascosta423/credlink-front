@@ -12,11 +12,12 @@ export interface CreateRecargaResponse {
 
 
 export interface Pix {
-    vencimento: string,
-    pixCopiaECola: string,
-    txid: string,
-    status: string,
-    value: string
+  vencimento: string | undefined,
+  pixCopiaECola: string,
+  txid: string,
+  username: string,
+  status: string,
+  value: string
 }
 
 
@@ -24,6 +25,11 @@ export interface RequestRecarga {
   accountCode: string,
   value: string,
   obs: string,
+}
+
+export interface ResponseReceivedPix {
+  status: string,
+  amount: string,
 }
 
 export interface Recarga {
@@ -36,6 +42,7 @@ export interface Recarga {
   pixCopiaECola:string,
   status: string,
   accountCode: string,
+  userAccountCode: string,
   value: string,
   obs: string,
 }

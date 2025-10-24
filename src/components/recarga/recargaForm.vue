@@ -51,7 +51,7 @@
       </table>
     </div>
 
-    <PixModalCard logoUrl="/logo.svg" ref="pixRef" @cancel="resetForm"/>
+    <PixModalCard logoUrl="/logo.svg" ref="pixRef" @cancel="resetForm" @close="resetForm"/>
   </form>
 </template>
 
@@ -60,7 +60,7 @@ import { onMounted, ref } from 'vue'
 import { RecargaService } from '@/api/services/recarga.service.ts'
 import type { Pix, RequestRecarga } from '@/api/models/recarga/interface.ts'
 import type { accountCode } from '@/api/models/users/interfaces.ts'
-import PixModalCard from '@/components/UI/PixModalCard.vue'
+import PixModalCard from '@/components/cardPix/PixModalCard.vue'
 
 const accounts = ref<accountCode[]>([])
 const accountCodeSelect = ref('')
@@ -88,6 +88,7 @@ function openPix(recarga: Pix) {
     vencimento: recarga.vencimento,
     pixCopiaECola: recarga.pixCopiaECola,
     txid: recarga.txid,
+    username: recarga.username,
     status: recarga.status,
     value: recarga.value,
   })

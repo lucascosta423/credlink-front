@@ -1,5 +1,5 @@
 <template>
-  <div class="teste bg-base-300 p-2 rounded-lg" v-if="!formupdate">
+  <div class="expirado-card bg-base-300 p-2 rounded-lg" v-if="!formupdate">
     <table class="table">
       <thead>
         <tr>
@@ -64,17 +64,24 @@
         </button>
       </div>
     </div>
-    <PixModalCard logoUrl="/logo.svg" ref="pixRef" @expired="fetchRecargas" @cancel="fetchRecargas" />
+
+    <PixModalCard
+      logoUrl="/logo.svg"
+      ref="pixRef"
+      @expired="onCancelEvent"
+      @received="onCancelEvent"
+      @cancel="onCancelEvent"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import StatusBadge from '../UI/StatusBadgeComponent.vue'
 import { RecargaService } from '@/api/services/recarga.service.ts'
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.store.ts'
 import type { Page, Recarga } from '@/api/models/recarga/interface.ts'
-import PixModalCard from '@/components/UI/PixModalCard.vue'
+import PixModalCard from '@/components/cardPix/PixModalCard.vue'
 
 const recargas = ref<Recarga[]>([])
 const loading = ref(true)
@@ -106,6 +113,7 @@ function openPix(recarga: Recarga) {
     pixCopiaECola: recarga.pixCopiaECola,
     txid: recarga.txid,
     status: recarga.status,
+    username: recarga.userAccountCode,
     value: recarga.value,
   })
 }
@@ -133,6 +141,10 @@ async function fetchRecargas() {
   }
 }
 
+async function onCancelEvent() {
+  setTimeout(() => fetchRecargas(), 1000)
+}
+
 function goToPrev() {
   if (currentPage.value > 0) {
     currentPage.value -= 1
@@ -155,19 +167,11 @@ function goToPage(pageZeroBased: number) {
   }
 }
 
-
 onMounted(fetchRecargas)
-
-// Atualizar quando mudar page/size via watch (se preferir automático):
-watch([currentPage, pageSize], () => {
-  // já chamamos fetch dentro dos handlers; se quiser automático, descomente:
-  // fetchRecargas()
-})
 </script>
 
 <style scoped>
-
-.teste {
+.expirado-card {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -177,7 +181,6 @@ watch([currentPage, pageSize], () => {
   table-layout: fixed;
   width: 100%;
   border-collapse: collapse;
-
 }
 .table thead {
   display: table;
@@ -197,8 +200,12 @@ watch([currentPage, pageSize], () => {
   table-layout: fixed;
 }
 
-.table thead tr { height: 40px; }
-.table tbody tr { height: 10px; }
+.table thead tr {
+  height: 40px;
+}
+.table tbody tr {
+  height: 10px;
+}
 
 .table th,
 .table td {
@@ -210,10 +217,10 @@ watch([currentPage, pageSize], () => {
   text-overflow: ellipsis;
 }
 
-.btn-pix{
+.btn-pix {
   background: #ffcb00;
   font-size: 0.75rem;
-  line-height: 1;         /* evita esticar a linha */
+  line-height: 1; /* evita esticar a linha */
   padding: 6px 10px;
   border-radius: 6px;
   font-weight: 700;
@@ -299,5 +306,4 @@ watch([currentPage, pageSize], () => {
   color: #9ca3af;
   font-size: 0.9rem;
 }
-
 </style>

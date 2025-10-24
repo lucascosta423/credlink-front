@@ -2,20 +2,20 @@
 import apiClient from './apiClient'
 import type {
   CreateRecargaResponse,
-  Recarga,
   RecargaResponse,
   RequestRecarga,
+  ResponseReceivedPix,
 } from '@/api/models/recarga/interface.ts'
 import { UserService } from '@/api/services/user.service.ts'
 import type { Response, ResponseAccountCodes } from '@/api/models/users/interfaces.ts'
 
 export const RecargaService = {
   list: async (page = 0, size = 20): Promise<RecargaResponse> => {
-    const response = await apiClient.get('/pix',{params: {page, size}})
+    const response = await apiClient.get('/pix', { params: { page, size } })
     return response.data
   },
 
-  get: async (id: string): Promise<Recarga> => {
+  get: async (id: string | undefined): Promise<ResponseReceivedPix> => {
     const response = await apiClient.get(`/pix/${id}`)
     return response.data
   },
@@ -27,11 +27,6 @@ export const RecargaService = {
 
   accounts: async (): Promise<ResponseAccountCodes> => {
     return await UserService.getAccountCodes()
-  },
-
-  expired: async (txid: string): Promise<void> => {
-    const response = await apiClient.post(`/pix/expired/${txid}`)
-    return response.data
   },
 
   cancel: async (txid: string): Promise<Response> => {
