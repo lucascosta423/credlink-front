@@ -98,7 +98,7 @@ const toastVisible = ref(false)
 const expiredVisible = ref(false)
 let toastTimer: number | null = null
 
-const pixReceived = ref(true)
+const pixReceived = ref(false)
 const amount = ref('')
 
 function open(pix: Pix) {
