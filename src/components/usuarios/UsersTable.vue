@@ -1,5 +1,6 @@
 <template>
-  <div class="border border-base-content/10 bg-base-300 p-4 rounded-lg">
+
+  <div class="border border-base-content/10 bg-base-300 p-4 rounded-lg" v-if="!formupdate">
     <label class="input mb-4 w-full">
       <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
         <g
@@ -35,6 +36,7 @@
       <tbody>
         <tr v-for="user in users" :key="user.id">
           <td>{{ user.id }}</td>
+          <td hidden>{{ user.identifier }}</td>
           <td>{{ user.name }}</td>
           <td hidden>{{ user.email }}</td>
           <td>{{ user.username }}</td>
@@ -44,34 +46,109 @@
           <td>{{ user.idContrato ?? '-' }}</td>
           <td><StatusBadge :status="user.status" /></td>
           <td>{{ user.role }}</td>
-          <td>
-            <button @click="handleEdit(user)" aria-label="Editar usuário">✏️</button>
-            <button @click="handleDelete(user.id)" aria-label="Deletar usuário">🗑️</button>
+          <td class="btn-custom">
+            <button class="edit" @click="updateUser(user)" aria-label="Editar usuário">✏️</button>
+
+            <button class="delete" @click="handleDelete(user.identifier)" aria-label="Deletar usuário">🗑️</button>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+  <UserUpdate
+    v-else
+    :user="selectedUser!"
+    @cancelled="closeUpdate"
+  />
 </template>
 
 <script setup lang="ts">
 import StatusBadge from '../UI/StatusBadgeComponent.vue'
-import type { User } from '@/api/models/users/user.model'
+import UserUpdate from '@/components/usuarios/UserUpdate.vue'
+import type { User } from '@/api/models/users/interfaces.ts'
+import { UserService } from '@/api/services/user.service.ts'
+import { onMounted, ref } from 'vue'
 
-defineProps<{
-  users: User[]
-}>()
+const users = ref<User[]>([])
+const selectedUser = ref<User | null>(null)
+const loading = ref(true)
+const formupdate = ref(false)
+const error = ref<unknown>(null)
 
-const emit = defineEmits<{
-  (e: 'edit', user: User): void
-  (e: 'delete', id: string): void
-}>()
-
-function handleEdit(user: User) {
-  emit('edit', user)
+async function fetchUsers() {
+  loading.value = true
+  error.value = null
+  try {
+    const data = await UserService.list()
+    users.value = data.content
+  } catch (e) {
+    error.value = e
+    users.value = []
+  } finally {
+    loading.value = false
+  }
 }
 
-function handleDelete(id: string) {
-  emit('delete', id)
+function updateUser(user: User) {
+  selectedUser.value = user
+  formupdate.value = true
 }
+
+function closeUpdate() {
+  formupdate.value = false
+  selectedUser.value = null
+}
+
+async function handleDelete(id: string) {
+  try {
+    await UserService.delete(id)
+    await fetchUsers()
+  } catch (e) {
+    error.value = e
+  }
+}
+
+
+onMounted(fetchUsers)
 </script>
+
+<style scoped>
+
+.table tr{
+  padding: 0;
+  text-align: center;
+  font-size: 1em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table td {
+  padding: 2px 0;
+  text-align: center;
+  font-size: 0.9em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn-custom{
+  display: flex;
+  justify-content: space-around;
+
+}
+.edit{
+  color: white;
+  border: 1px solid #007bff;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-right: 5px;
+}
+.delete{
+  border: 1px solid #dc3545;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+</style>

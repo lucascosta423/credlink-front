@@ -1,6 +1,8 @@
 <template>
   <section class="layout">
-    <MenuComponent />
+    <div>
+      <MenuComponent />
+    </div>
 
     <main class="content">
       <div class="header">
@@ -35,9 +37,9 @@
       </div>
 
       <div>
-        <RecargaTable v-if="!showForm" :users="users" @edit="editUser" @delete="deleteUser" />
+        <RecargaTable v-if="!showForm" :users="users" />
 
-        <RecargaForm v-else @submit="createUser" />
+        <RecargaForm v-else />
       </div>
     </main>
   </section>
@@ -54,24 +56,6 @@ import RecargaForm from '../components/recarga/recargaForm.vue'
 const users = ref<ResponseUserDTO[]>([])
 const showForm = ref(false) // controla o que mostrar
 
-function editUser(user: ResponseUserDTO) {
-  console.log('Editar:', user)
-}
-
-function deleteUser(id: number) {
-  console.log('Excluir:', id)
-}
-
-function createUser(data: any) {
-  console.log('Criar usuário:', data)
-  users.value.push({
-    id: users.value.length + 1,
-    ...data,
-    status: 'A',
-    role: data.role.toUpperCase(),
-  })
-  showForm.value = false
-}
 </script>
 
 <style scoped>
@@ -102,5 +86,7 @@ function createUser(data: any) {
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 88%;
 }
+
 </style>

@@ -1,21 +1,71 @@
 <template>
-  <form class="form-user" @submit.prevent="handleSubmit">
+  <form class="form-user" @submit.prevent="createUser">
     <div class="grid-fields">
       <div class="form-control">
-        <label>Valor</label>
+        <label>Nome</label>
         <input v-model="form.name" type="text" required placeholder="Digite o nome" />
       </div>
 
-      <div class="form-control">
-        <label>Descrição</label>
-        <input v-model="form.email" type="email" required placeholder="Digite o email" />
+      <div class="form-control" v-if="form.type === 'ixc'">
+        <label>Token Api</label>
+        <input v-model="form.tokenApi" type="text" required placeholder="Infome o Token" />
+      </div>
+
+      <div class="form-control" v-if="form.type === 'sippulse'">
+        <label>Url Api</label>
+        <input
+          v-model="form.urlApi"
+          type="text"
+          required
+          placeholder="Digite a url da api"
+        />
+      </div>
+
+      <div class="form-control" v-if="form.type === 'sippulse'">
+        <label>Username</label>
+        <input
+          v-model="form.username"
+          type="text"
+          required
+          placeholder="Digite o username"
+        />
+      </div>
+
+      <div class="form-control" v-if="form.type === 'sippulse'">
+        <label>Senha</label>
+        <input v-model="form.password" type="text" required placeholder="Somente números" />
+      </div>
+
+      <div class="form-control" v-if="form.type === 'ixc'">
+        <label>ID Conta Banco</label>
+        <input
+          v-model="form.idContaBanco"
+          type="tel"
+          required
+          placeholder="Digite o ID Conta Banco"
+        />
+      </div>
+
+      <div class="form-control" v-if="form.type === 'ixc'">
+        <label>ID Conta Contabil</label>
+        <input
+          v-model="form.idContaContabil"
+          type="text"
+          required
+          placeholder="Digite o ID Conta Contabil"
+        />
+      </div>
+
+      <div class="form-control" v-if="form.type === 'ixc'">
+        <label>ID Produto</label>
+        <input v-model="form.idProduto" type="text" required placeholder="Digite o ID do Produto" />
       </div>
 
       <div class="form-control full-width">
-        <label>Contas</label>
-        <select v-model="form.role" required>
-          <option value="user">Usuário</option>
-          <option value="admin">Administrador</option>
+        <label>Tipo</label>
+        <select v-model="form.type" required>
+          <option value="ixc">Ixc Provedor</option>
+          <option value="sippulse">SipPulse</option>
         </select>
       </div>
     </div>
@@ -28,41 +78,71 @@
 </template>
 
 <script setup lang="ts">
-import type { RequestUserDTO } from '@/api/models/users/interfaces'
 import { ref } from 'vue'
+import { IntegracoesService } from '@/api/services/integracoes.service.ts'
+import type { RequestIntegracao } from '@/api/models/integracoes/interfaces.ts'
 
-const form = ref<RequestUserDTO>({
+const form = ref({
   name: '',
-  email: '',
+  tokenApi: '',
+  urlApi: '',
   username: '',
   password: '',
-  cpfCnpj: '',
-  phone: '',
-  idCrm: '',
-  idContrato: '',
-  role: 'user',
+  idContaBanco: '',
+  idContaContabil: '',
+  idProduto: '',
+  type: 'ixc' as 'ixc' | 'sippulse',
 })
+const loading = ref(false)
+const errorMsg = ref<string | null>(null)
+const successMsg = ref<string | null>(null)
 
-const emit = defineEmits<{
-  (e: 'submit', data: RequestUserDTO): void
-}>()
+async function createUser() {
+  loading.value = true
+  errorMsg.value = null
+  successMsg.value = null
 
-function handleSubmit() {
-  emit('submit', form.value)
-  resetForm()
+  try {
+    let result: string
+
+    const payload: RequestIntegracao = {
+      name: form.value.name,
+      tokenApi: form.value.tokenApi,
+      urlApi: form.value.urlApi,
+      username: form.value.username,
+      password: form.value.password,
+      idContaBanco: form.value.idContaBanco,
+      idContaContabil: form.value.idContaContabil,
+      idProduto: form.value.idProduto,
+      type: form.value.type,
+    }
+
+    result = await IntegracoesService.create(payload)
+
+    successMsg.value = result || 'Usuário criado com sucesso.'
+
+    console.log(successMsg)
+
+    resetForm()
+  } catch (e: any) {
+    errorMsg.value = e?.response?.data?.message || e?.message || 'Falha ao criar usuário.'
+    console.error(e)
+  } finally {
+    loading.value = false
+  }
 }
 
 function resetForm() {
   form.value = {
     name: '',
-    email: '',
+    tokenApi: '',
+    urlApi: '',
     username: '',
     password: '',
-    cpfCnpj: '',
-    phone: '',
-    idCrm: '',
-    idContrato: '',
-    role: 'user',
+    idContaBanco: '',
+    idContaContabil: '',
+    idProduto: '',
+    type: 'ixc',
   }
 }
 </script>

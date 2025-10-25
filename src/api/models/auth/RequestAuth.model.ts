@@ -3,13 +3,7 @@ export interface LoginRequest {
   password: string
 }
 
-export interface LoginResponse {
-  token: string
-}
-
 export type User = {
-  iss: string
-  sub: string
-  admin: string
-  exp: number
+  username: string
+  admin: boolean
 }

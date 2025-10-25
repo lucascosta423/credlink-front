@@ -1,77 +1,309 @@
 <template>
-  <div class="border border-base-content/10 bg-base-300 p-4 rounded-lg">
-    <label class="input mb-4 w-full">
-      <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-        <g
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          stroke-width="2.5"
-          fill="none"
-          stroke="currentColor"
-        >
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
-        </g>
-      </svg>
-      <input type="search" placeholder="Search" />
-    </label>
-
+  <div class="expirado-card bg-base-300 p-2 rounded-lg" v-if="!formupdate">
     <table class="table">
       <thead>
         <tr>
           <th>ID</th>
-          <th>Name</th>
-          <th hidden>Email</th>
-          <th>Username</th>
-          <th hidden>Documento</th>
-          <th hidden>Telefone</th>
-          <th>Crm</th>
-          <th>Contrato</th>
+          <th v-if="auth.isAdmin">Username</th>
+          <th>Vencimento</th>
+          <th>Pagamento</th>
+          <th>QrCode</th>
+          <th>Conta</th>
+          <th>Valor</th>
           <th>Status</th>
-          <th>Função</th>
-          <th>Ações</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="user in users" :key="user.id">
-          <td>{{ user.id }}</td>
-          <td>{{ user.name }}</td>
-          <td hidden>{{ user.email }}</td>
-          <td>{{ user.username }}</td>
-          <td hidden>{{ user.cpfCnpj }}</td>
-          <td hidden>{{ user.phone }}</td>
-          <td>{{ user.idCrm }}</td>
-          <td>{{ user.idContrato ?? '-' }}</td>
-          <td><StatusBadge :status="user.status" /></td>
-          <td>{{ user.role }}</td>
+        <tr v-for="recarga in recargas" :key="recarga.id">
+          <td>{{ recarga.id }}</td>
+          <td hidden>{{ recarga.txid }}</td>
+          <td v-if="auth.isAdmin">{{ recarga.username }}</td>
+          <td hidden>{{ recarga.criacao }}</td>
+          <td>{{ recarga.vencimento }}</td>
+          <td>{{ recarga.pagamento }}</td>
           <td>
-            <button @click="handleEdit(user)" aria-label="Editar usuário">✏️</button>
-            <button @click="handleDelete(user.id)" aria-label="Deletar usuário">🗑️</button>
+            <button v-if="recarga.pixCopiaECola" class="btn-pix" @click="openPix(recarga)">
+              QrCode
+            </button>
+            <span v-else class="opacity-50">—</span>
           </td>
+          <td :title="recarga.accountCode">{{ recarga.accountCode }}</td>
+          <td>{{ recarga.value }}</td>
+          <td><StatusBadge :status="recarga.status" /></td>
+        </tr>
+        <tr v-if="!loading && recargas.length === 0">
+          <td :colspan="auth.isAdmin ? 9 : 8">Nenhum registro encontrado.</td>
         </tr>
       </tbody>
     </table>
+
+    <div class="pagination-bar">
+      <div class="pagination-controls">
+        <button class="pg-btn" :disabled="currentPage === 0 || loading" @click="goToPrev">
+          Anterior
+        </button>
+
+        <div>
+          <input
+            type="number"
+            min="1"
+            :max="pageInfo.totalPages || 1"
+            v-model.number="jumpPage"
+            @keyup.enter="goToPage(jumpPage - 1)"
+            class="pg-input"
+          />
+          <span class="pg-total">/ {{ pageInfo.totalPages || 1 }}</span>
+        </div>
+
+        <button
+          class="pg-btn"
+          :disabled="currentPage >= pageInfo.totalPages - 1 || loading"
+          @click="goToNext"
+        >
+          Próxima
+        </button>
+      </div>
+    </div>
+
+    <PixModalCard
+      logoUrl="/logo.svg"
+      ref="pixRef"
+      @expired="onCancelEvent"
+      @received="onCancelEvent"
+      @cancel="onCancelEvent"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import StatusBadge from '../UI/StatusBadgeComponent.vue'
-import type { User } from '@/api/models/users/user.model'
+import { RecargaService } from '@/api/services/recarga.service.ts'
+import { onMounted, ref } from 'vue'
+import { useAuthStore } from '@/stores/auth.store.ts'
+import type { Page, Recarga } from '@/api/models/recarga/interface.ts'
+import PixModalCard from '@/components/cardPix/PixModalCard.vue'
 
-defineProps<{
-  users: User[]
-}>()
+const recargas = ref<Recarga[]>([])
+const loading = ref(true)
+const formupdate = ref(false)
+const error = ref<unknown>(null)
+const auth = useAuthStore()
 
-const emit = defineEmits<{
-  (e: 'edit', user: User): void
-  (e: 'delete', id: string): void
-}>()
+const currentPage = ref(0)
+const pageSize = ref(16)
+const pageInfo = ref<Page>({
+  number: 0,
+  size: 20,
+  totalElements: 0,
+  totalPages: 0,
+})
+const jumpPage = ref(1)
 
-function handleEdit(user: User) {
-  emit('edit', user)
+type PixModalCardExposed = InstanceType<typeof PixModalCard>
+
+const pixRef = ref<PixModalCardExposed | null>(null)
+
+function openPix(recarga: Recarga) {
+  if (!pixRef.value) {
+    console.warn('PixModalCard ainda não montado')
+    return
+  }
+  pixRef.value.open({
+    vencimento: recarga.vencimento,
+    pixCopiaECola: recarga.pixCopiaECola,
+    txid: recarga.txid,
+    status: recarga.status,
+    username: recarga.userAccountCode,
+    value: recarga.value,
+  })
 }
 
-function handleDelete(id: string) {
-  emit('delete', id)
+async function fetchRecargas() {
+  loading.value = true
+  error.value = null
+
+  try {
+    const data = await RecargaService.list(currentPage.value, pageSize.value)
+    recargas.value = data.content
+    pageInfo.value = data.page
+    jumpPage.value = (data.page?.number ?? 0) + 1
+  } catch (e) {
+    error.value = e
+    recargas.value = []
+    pageInfo.value = {
+      number: 0,
+      size: pageSize.value,
+      totalElements: 0,
+      totalPages: 0,
+    }
+  } finally {
+    loading.value = false
+  }
 }
+
+async function onCancelEvent() {
+  setTimeout(() => fetchRecargas(), 1000)
+}
+
+function goToPrev() {
+  if (currentPage.value > 0) {
+    currentPage.value -= 1
+    fetchRecargas()
+  }
+}
+function goToNext() {
+  if (currentPage.value < pageInfo.value.totalPages - 1) {
+    currentPage.value += 1
+    fetchRecargas()
+  }
+}
+
+function goToPage(pageZeroBased: number) {
+  if (Number.isNaN(pageZeroBased)) return
+  const clamped = Math.min(Math.max(0, pageZeroBased), Math.max(0, pageInfo.value.totalPages - 1))
+  if (clamped !== currentPage.value) {
+    currentPage.value = clamped
+    fetchRecargas()
+  }
+}
+
+onMounted(fetchRecargas)
 </script>
+
+<style scoped>
+.expirado-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+}
+.table thead {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.table tbody {
+  display: block;
+  overflow-y: auto;
+  max-height: 73vh;
+  width: 100%;
+}
+
+.table tbody tr {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.table thead tr {
+  height: 40px;
+}
+.table tbody tr {
+  height: 10px;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-pix {
+  background: #ffcb00;
+  font-size: 0.75rem;
+  line-height: 1; /* evita esticar a linha */
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  color: #000;
+}
+
+.pagination-bar {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.pagination-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.btn-pix {
+  background: #ffcb00;
+  font-size: 0.7rem;
+  color: #000;
+  font-weight: bold;
+  border-radius: 5px;
+  padding: 5px 5px;
+}
+
+.pg-btn {
+  background: linear-gradient(180deg, #2b2b31 0%, #232329 100%);
+  color: #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+
+.pg-btn:hover {
+  background: #2f2f36;
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+.pg-btn:active {
+  transform: translateY(0);
+}
+
+.pg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pg-input {
+  width: 40px;
+  height: 25px;
+  text-align: center;
+  background: transparent;
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  outline: none;
+  font-size: 0.8rem;
+  transition: border-color 0.15s ease;
+  -moz-appearance: textfield;
+}
+
+.pg-input::-webkit-outer-spin-button,
+.pg-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pg-input:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+}
+
+.pg-total {
+  color: #9ca3af;
+  font-size: 0.9rem;
+}
+</style>

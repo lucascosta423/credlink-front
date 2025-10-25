@@ -2,11 +2,14 @@
 import axios from 'axios'
 
 const apiClient = axios.create({
-  baseURL: 'http://localhost:8080/api/v1',
+  baseURL: import.meta.env.VITE_API_BASE,
   headers: {
     'Content-Type': 'application/json',
   },
   withCredentials: true,
 })
+
+
+
 
 export default apiClient
